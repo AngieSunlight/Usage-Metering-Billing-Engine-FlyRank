@@ -120,8 +120,8 @@ Key lines: `1 200 {'status': 'processed'}` then `2 200 {'status': 'duplicate'}`.
 `customer.subscription.deleted` event was forwarded with `[200]` and the tenant fell back from
 Pro to Free.
 
-![Cancel event forwarded](evidence/Picture29.png)
-![Tenant back on free](evidence/Picture30.png)
+![Cancel event forwarded](evidence/Picture30.png)
+![Tenant back on free](evidence/Picture31.png)
 
 Key line: `free | active` after the cancel.
 
@@ -162,7 +162,7 @@ The job starts with the API and runs once at startup:
 
 A row dated 40 days ago was inserted, then removed by running the purge function:
 
-![Purge removes the old row](evidence/Picture18.png)
+![Purge removes the old row](evidence/Picture29.png)
 
 Key line: the purge printed `1`.
 
