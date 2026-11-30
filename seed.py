@@ -1,6 +1,8 @@
 from database import SessionLocal
 from models import Plan, Tenant, Subscription
+from uuid import UUID
 
+DEMO_TENANT_ID = UUID("9fd7c4f9-719f-40d8-b5e6-4bb7b922010a")
 
 # Did this so it would be easy to change limits
 PLANS = [
@@ -19,9 +21,9 @@ def seed():
         db.commit()
 
         free = db.query(Plan).filter_by(name="free").one()
-        tenant = db.query(Tenant).filter_by(name="demo-tenant").first()
+        tenant = db.get(Tenant, DEMO_TENANT_ID)
         if not tenant:
-            tenant = Tenant(name="demo-tenant")
+            tenant = Tenant(id=DEMO_TENANT_ID, name="demo-tenant")
             db.add(tenant)
             db.commit()
             db.add(Subscription(tenant_id=tenant.id, plan_id=free.id, status="active"))

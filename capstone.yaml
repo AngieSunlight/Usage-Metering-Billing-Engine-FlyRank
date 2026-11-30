@@ -1,0 +1,10 @@
+run: docker compose up -d --wait && alembic upgrade head && uvicorn app:app --host 0.0.0.0 --port 8000
+seed: python seed.py
+test: python -m pytest -q
+base_url: http://localhost:8000
+demo_tenant_id: 9fd7c4f9-719f-40d8-b5e6-4bb7b922010a
+endpoints:
+  - POST /generate    # header: Idempotency-Key; body: tenant_id + token counts
+  - GET /usage        # query: tenant_id
+  - POST /checkout    # body: tenant_id
+  - POST /webhooks/stripe

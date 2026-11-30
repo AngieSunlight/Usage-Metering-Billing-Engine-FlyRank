@@ -1,17 +1,28 @@
 from uuid import UUID
 import json
 import stripe
+import asyncio
+from contextlib import asynccontextmanager
+from usage_service import UsageService
 from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from fastapi.concurrency import run_in_threadpool
+from background_jobs import job_loop
 
 from billing_service import AlreadyOnPro, BillingService
 from database import get_db, settings   # settings added to the existing import
 from meter_service import MeterService, QuotaExceeded, SubscriptionInactive, TenantNotFound
 
-app = FastAPI(title="Usage Metering & Billing Engine")
+@asynccontextmanager
+async def lifespan(app):
+    task = asyncio.create_task(job_loop())  # starts when the server starts
+    yield
+    task.cancel()                           # stops when it shuts down
+
+
+app = FastAPI(title="Usage Metering & Billing Engine", lifespan=lifespan)
 
 class GenerateRequest(BaseModel):
     tenant_id: UUID
@@ -92,6 +103,13 @@ def checkout_success():
 def checkout_cancel():
     return {"message": "Checkout cancelled. No changes were made."}
 
+@app.get("/usage")
+def usage(tenant_id: UUID, db: Session = Depends(get_db)):
+    try:
+        return UsageService(db).rollup(tenant_id)
+    except TenantNotFound:
+        return JSONResponse(status_code=404, content={"error": "tenant_not_found",
+                                                      "message": "No subscription found for this tenant."})
 
 @app.post("/webhooks/stripe")
 async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
